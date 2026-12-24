@@ -27,13 +27,25 @@ for domain in cup ledger;do
   echo "pub mod $domain;" >> "$root/src/lib.rs"
   docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres < "$root/$domain/postgres.sql"
 done
-cp fixtures/ledger-items.json "$root/src/"
+cp fixtures/cup-items.json fixtures/ledger-items.json "$root/src/"
 cat >> "$root/src/lib.rs" <<'RS'
 #[test]
 fn round_trip() {
     let rows: serde_json::Value = serde_json::from_str(include_str!("ledger-items.json")).unwrap();
     let e: ledger::Item_entry = serde_json::from_value(rows[2].clone()).unwrap();
     assert_eq!(serde_json::to_value(e).unwrap(), rows[2]);
+    let mut missing = rows[2].clone();
+    missing["events"]["deleted"] = serde_json::json!({});
+    assert!(serde_json::from_value::<ledger::Item_entry>(missing).is_err());
+}
+#[test]
+fn nullable_is_still_required() {
+    let rows: serde_json::Value = serde_json::from_str(include_str!("cup-items.json")).unwrap();
+    let mut registration = rows[3].clone();
+    let parsed: cup::Item_registration = serde_json::from_value(registration.clone()).unwrap();
+    assert_eq!(serde_json::to_value(parsed).unwrap(), registration);
+    registration.as_object_mut().unwrap().remove("end");
+    assert!(serde_json::from_value::<cup::Item_registration>(registration).is_err());
 }
 RS
 cargo test --manifest-path "$root/Cargo.toml"

@@ -58,3 +58,29 @@ test("long identifiers and language keywords cannot collide", () => {
   a.match(g.python, /"class": bool/);
   a.deepEqual(validateSchema(buildSchema(g.graphql)), []);
 });
+
+test("generated event rules are independent across outputs, fields and calls", () => {
+  const d = load("ledger");
+  const { jsonSchema, openapi } = generate(d);
+  const events = jsonSchema.$defs.Events.properties;
+  const expected = events.updated.properties.at.pattern;
+  events.created.properties.at.pattern = "changed";
+  a.equal(events.updated.properties.at.pattern, expected);
+  a.equal(
+    openapi.components.schemas.Events.properties.created.properties.at.pattern,
+    expected,
+  );
+  a.equal(
+    generate(d).jsonSchema.$defs.Events.properties.created.properties.at
+      .pattern,
+    expected,
+  );
+});
+test("the JSON Schema rejects a leap second just like the profile", () => {
+  const ajv = new Ajv({ strict: true });
+  formats(ajv);
+  const valid = ajv.compile(generate(load("ledger")).jsonSchema);
+  const row = load("ledger-items")[0];
+  row.events.created.at = "2024-12-31T23:59:60.000Z";
+  a.equal(valid(row), false);
+});

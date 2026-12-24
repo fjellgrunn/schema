@@ -13,12 +13,12 @@ const obj = (properties: Rule) => ({
 const local = (k: string) => ({ $ref: "#/$defs/" + k });
 const component = (k: string) => ({ $ref: "#/components/schemas/" + k });
 type Ref = typeof local;
-const instant = {
+const instant = () => ({
   type: "string",
   format: "date-time",
   pattern:
-    "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
-};
+    "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+});
 function scalar(f: Field, id = false): Rule {
   const x: Rule = { type: f.nullable ? [f.type, "null"] : f.type };
   if (f.type === "integer") {
@@ -41,9 +41,9 @@ const viewName = (k: string, v: string) =>
 function definitions(d: Domain, ref: Ref): Rule {
   const out: Rule = {
     Events: obj({
-      created: obj({ at: instant }),
-      updated: obj({ at: instant }),
-      deleted: obj({ at: { anyOf: [instant, { type: "null" }] } }),
+      created: obj({ at: instant() }),
+      updated: obj({ at: instant() }),
+      deleted: obj({ at: { anyOf: [instant(), { type: "null" }] } }),
     }),
   };
   const id = (k: string) => scalar({ type: d.items[k]!.id }, true);
@@ -78,8 +78,8 @@ function definitions(d: Domain, ref: Ref): Rule {
       out[viewName(k, v)] = obj({
         format: { const: "fjell.view/1" },
         view: { const: v },
-        key,
-        fields: obj(typed(s.views[v]!, (f) => fields[f]!)),
+        key: ref(keyName(k)),
+        fields: obj(typed(s.views[v]!, (f) => scalar(s.fields[f]!))),
       });
   }
   return out;
@@ -251,7 +251,13 @@ function bindings(d: Domain) {
     'Tombstone = TypedDict("Tombstone", {"at": str | None})',
     'Events = TypedDict("Events", {"created": At, "updated": At, "deleted": Tombstone})',
   ];
-  const rs = ["use serde::{Serialize, Deserialize};"];
+  const rs = [
+    "use serde::{Serialize, Deserialize};",
+    "// Null is a value. A missing member is an incomplete snapshot.",
+    "fn required_nullable<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(d: D) -> Result<Option<T>, D::Error> {",
+    "    Option::<T>::deserialize(d)",
+    "}",
+  ];
   type Type = [string, string, string];
   type Props = Record<string, Type>;
   function emit(n: string, props: Props) {
@@ -278,7 +284,17 @@ function bindings(d: Domain) {
       "pub struct " + n + " {",
       ...entries.map(
         ([k, t]) =>
-          '  #[serde(rename = "' + k + '")] pub field_' + k + ": " + t[2] + ",",
+          '  #[serde(rename = "' +
+          k +
+          '"' +
+          (t[2].startsWith("Option<")
+            ? ', deserialize_with = "required_nullable"'
+            : "") +
+          ")] pub field_" +
+          k +
+          ": " +
+          t[2] +
+          ",",
       ),
       "}",
     );

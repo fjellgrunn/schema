@@ -10,11 +10,11 @@ const obj = (properties) => ({
 });
 const local = (k) => ({ $ref: "#/$defs/" + k });
 const component = (k) => ({ $ref: "#/components/schemas/" + k });
-const instant = {
+const instant = () => ({
     type: "string",
     format: "date-time",
-    pattern: "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$",
-};
+    pattern: "^(?!0000)[0-9]{4}-[0-9]{2}-[0-9]{2}T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\\.[0-9]{3}Z$",
+});
 function scalar(f, id = false) {
     const x = { type: f.nullable ? [f.type, "null"] : f.type };
     if (f.type === "integer") {
@@ -35,9 +35,9 @@ const viewName = (k, v) => "View_" + k.length + "_" + k + "_" + v;
 function definitions(d, ref) {
     const out = {
         Events: obj({
-            created: obj({ at: instant }),
-            updated: obj({ at: instant }),
-            deleted: obj({ at: { anyOf: [instant, { type: "null" }] } }),
+            created: obj({ at: instant() }),
+            updated: obj({ at: instant() }),
+            deleted: obj({ at: { anyOf: [instant(), { type: "null" }] } }),
         }),
     };
     const id = (k) => scalar({ type: d.items[k].id }, true);
@@ -66,8 +66,8 @@ function definitions(d, ref) {
             out[viewName(k, v)] = obj({
                 format: { const: "fjell.view/1" },
                 view: { const: v },
-                key,
-                fields: obj(typed(s.views[v], (f) => fields[f])),
+                key: ref(keyName(k)),
+                fields: obj(typed(s.views[v], (f) => scalar(s.fields[f]))),
             });
     }
     return out;
@@ -225,7 +225,13 @@ function bindings(d) {
         'Tombstone = TypedDict("Tombstone", {"at": str | None})',
         'Events = TypedDict("Events", {"created": At, "updated": At, "deleted": Tombstone})',
     ];
-    const rs = ["use serde::{Serialize, Deserialize};"];
+    const rs = [
+        "use serde::{Serialize, Deserialize};",
+        "// Null is a value. A missing member is an incomplete snapshot.",
+        "fn required_nullable<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(d: D) -> Result<Option<T>, D::Error> {",
+        "    Option::<T>::deserialize(d)",
+        "}",
+    ];
     function emit(n, props) {
         const entries = Object.entries(props);
         ts.push("export type " +
@@ -239,7 +245,17 @@ function bindings(d) {
             '", {' +
             entries.map(([k, t]) => JSON.stringify(k) + ": " + t[1]).join(", ") +
             "})");
-        rs.push("#[allow(non_camel_case_types, non_snake_case)]", "#[derive(Clone, Debug, Serialize, Deserialize)]", "#[serde(deny_unknown_fields)]", "pub struct " + n + " {", ...entries.map(([k, t]) => '  #[serde(rename = "' + k + '")] pub field_' + k + ": " + t[2] + ","), "}");
+        rs.push("#[allow(non_camel_case_types, non_snake_case)]", "#[derive(Clone, Debug, Serialize, Deserialize)]", "#[serde(deny_unknown_fields)]", "pub struct " + n + " {", ...entries.map(([k, t]) => '  #[serde(rename = "' +
+            k +
+            '"' +
+            (t[2].startsWith("Option<")
+                ? ', deserialize_with = "required_nullable"'
+                : "") +
+            ")] pub field_" +
+            k +
+            ": " +
+            t[2] +
+            ","), "}");
     }
     const strings = ["string", "str", "String"];
     function simple(f) {

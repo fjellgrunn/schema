@@ -749,5 +749,116 @@
     ],
     "value": 0,
     "valid": true
+  },
+  {
+    "fixture": "cup",
+    "name": "missing nullable member",
+    "op": "validate",
+    "path": [
+      3
+    ],
+    "value": {
+      "key": {
+        "kt": "registration",
+        "pk": 0,
+        "loc": [
+          {
+            "kt": "season",
+            "lk": "2026"
+          },
+          {
+            "kt": "team",
+            "lk": "harbor"
+          }
+        ]
+      },
+      "events": {
+        "created": {
+          "at": "2026-04-01T09:00:00.000Z"
+        },
+        "updated": {
+          "at": "2026-04-01T09:00:00.000Z"
+        },
+        "deleted": {
+          "at": null
+        }
+      },
+      "refs": {
+        "player": {
+          "key": {
+            "kt": "player",
+            "pk": "p7"
+          }
+        }
+      },
+      "shirt": 7,
+      "position": "Forward",
+      "start": "2026-04-01T09:00:00.000Z"
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "omitted deletion timestamp",
+    "op": "validate",
+    "path": [
+      2,
+      "events",
+      "deleted"
+    ],
+    "value": {},
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "leap second",
+    "op": "validate",
+    "path": [
+      2,
+      "events",
+      "created",
+      "at"
+    ],
+    "value": "2024-12-31T23:59:60.000Z",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "end of day must use next day midnight",
+    "op": "validate",
+    "path": [
+      0,
+      "events",
+      "updated",
+      "at"
+    ],
+    "value": "2024-01-01T24:00:00.000Z",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "valid leap day",
+    "op": "validate",
+    "path": [
+      2,
+      "events",
+      "created",
+      "at"
+    ],
+    "value": "2024-02-29T00:00:00.000Z",
+    "valid": true
+  },
+  {
+    "fixture": "ledger",
+    "name": "invalid leap day",
+    "op": "validate",
+    "path": [
+      2,
+      "events",
+      "created",
+      "at"
+    ],
+    "value": "2023-02-29T00:00:00.000Z",
+    "valid": false
   }
 ]

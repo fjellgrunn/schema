@@ -39,6 +39,14 @@ function id(s) {
 function integer(s) {
     return Number.isSafeInteger(s);
 }
+// Only copy validated JSON trees. Keep booleans and string identifiers distinct.
+function canonical(value) {
+    if (Array.isArray(value))
+        return value.map(canonical);
+    if (object(value))
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, canonical(v)]));
+    return (Object.is(value, -0) ? 0 : value);
+}
 function stamp(t) {
     return (typeof t === "string" &&
         /^(?!0000)\d{4}-\d\d-\d\dT[0-2]\d:\d\d:\d\d\.\d{3}Z$/.test(t) &&
@@ -107,7 +115,7 @@ export function domain(raw) {
                     JSON.stringify(v.parents.slice(i + 1)), "DOMAIN", k + ".parents");
         });
     }
-    return structuredClone(d);
+    return canonical(d);
 }
 /** Canonical token. Validate the route type with key() before indexing a domain. */
 export function identity(v) {
@@ -130,11 +138,11 @@ export function parent(key) {
     identity(key);
     const [first, ...rest] = key.loc ?? [];
     return first
-        ? {
+        ? canonical({
             kt: first.kt,
             pk: first.lk,
-            ...(rest.length ? { loc: rest.map((x) => ({ ...x })) } : {}),
-        }
+            ...(rest.length ? { loc: rest } : {}),
+        })
         : null;
 }
 export function key(d, v) {
@@ -144,7 +152,7 @@ export function key(d, v) {
         kind.parents.length === path.length, "KEY", k.kt);
     path.forEach((l, i) => check(kind.parents[i] === l.kt &&
         (source(d, l.kt).id === "integer") === integer(l.lk), "KEY", k.kt + ".loc." + i));
-    return structuredClone(k);
+    return canonical(k);
 }
 function scalar(field, value) {
     if (value === null)
@@ -177,7 +185,7 @@ export function item(d, v) {
             check(exact(ref, ["key"]) && key(d, ref.key).kt === def.refs[label], "ITEM", "refs." + label);
         }
     }
-    return structuredClone(v);
+    return canonical(v);
 }
 /** Closed-world checks are explicit. Use item() for individually authorized rows. */
 export function snapshot(d, raw) {
@@ -212,7 +220,9 @@ export function project(d, raw, view) {
 /** Caller supplies already-authorized field names. Does not grant access or save a record. */
 export function patch(d, raw, changes, writable) {
     const row = item(d, raw), kind = source(d, row.key.kt);
-    check(object(changes) &&
+    check(Array.isArray(writable) &&
+        Array.from(writable).every(name) &&
+        object(changes) &&
         Object.keys(changes).length > 0 &&
         Object.keys(changes).every((k) => Object.hasOwn(kind.fields, k) && writable.includes(k)), "PATCH", "fields");
     return item(d, { ...row, ...changes });

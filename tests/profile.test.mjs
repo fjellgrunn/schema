@@ -83,3 +83,27 @@ test("timestamps, tombstones and scalar limits", () => {
   a.throws(() => domain(null));
   a.throws(() => item(d, null));
 });
+
+test("return normalized integer zero without mutating the input", () => {
+  const d = domain(load("ledger"));
+  const row = load("ledger-items")[2];
+  row.key.pk = -0;
+  row.amountMinor = -0;
+  a.equal(key(d, row.key).pk, 0);
+  a.equal(item(d, row).amountMinor, 0);
+  a.equal(
+    parent({ kt: "child", pk: "u", loc: [{ kt: "root", lk: -0 }] }).pk,
+    0,
+  );
+  a.equal(row.key.pk, -0);
+});
+test("patch expects an explicit list of writable names", () => {
+  const d = domain(load("ledger"));
+  const row = load("ledger-items")[2];
+  for (const value of ["categoryX", null, ["category", null]]) {
+    a.throws(
+      () => patch(d, row, { category: "travel" }, value),
+      (e) => e instanceof Invalid && e.code === "PATCH",
+    );
+  }
+});

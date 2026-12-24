@@ -4,7 +4,7 @@ Define an Item once. Validate its exact wire shape, local identifier type,
 owner chain, independent references and permitted views. The same domain and
 acceptance cases run natively in TypeScript, Python and Rust.
 
-**Source preview** · [Specification](https://github.com/fjellgrunn/specification) · [Conformance](https://github.com/fjellgrunn/conformance) · [Playbook](docs/playbooks.md) · [Agent guide](AGENTS.md) · [Rust](https://github.com/fjellgrunn/rust-schema) · [Python](https://github.com/fjellgrunn/python-schema)
+**Source release 0.1.0** · [Specification](https://github.com/fjellgrunn/specification) · [Conformance](https://github.com/fjellgrunn/conformance) · [Playbook](docs/playbooks.md) · [Agent guide](AGENTS.md) · [Rust](https://github.com/fjellgrunn/rust-schema) · [Python](https://github.com/fjellgrunn/python-schema)
 
 ## Run locally
 

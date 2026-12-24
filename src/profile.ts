@@ -87,6 +87,15 @@ function id(s: unknown): s is Id {
 function integer(s: unknown): s is number {
   return Number.isSafeInteger(s);
 }
+// Only copy validated JSON trees. Keep booleans and string identifiers distinct.
+function canonical<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(canonical) as T;
+  if (object(value))
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, canonical(v)]),
+    ) as T;
+  return (Object.is(value, -0) ? 0 : value) as T;
+}
 function stamp(t: unknown) {
   return (
     typeof t === "string" &&
@@ -201,7 +210,7 @@ export function domain(raw: unknown): Domain {
       );
     });
   }
-  return structuredClone(d);
+  return canonical(d);
 }
 /** Canonical token. Validate the route type with key() before indexing a domain. */
 export function identity(v: unknown): string {
@@ -232,11 +241,11 @@ export function parent(key: Key): Key | null {
   identity(key);
   const [first, ...rest] = key.loc ?? [];
   return first
-    ? {
+    ? canonical({
         kt: first.kt,
         pk: first.lk,
-        ...(rest.length ? { loc: rest.map((x) => ({ ...x })) } : {}),
-      }
+        ...(rest.length ? { loc: rest } : {}),
+      })
     : null;
 }
 export function key(d: Domain, v: unknown): Key {
@@ -258,7 +267,7 @@ export function key(d: Domain, v: unknown): Key {
       k.kt + ".loc." + i,
     ),
   );
-  return structuredClone(k);
+  return canonical(k);
 }
 function scalar(field: Field, value: unknown) {
   if (value === null) return field.nullable === true;
@@ -306,7 +315,7 @@ export function item(d: Domain, v: unknown): Snapshot {
       );
     }
   }
-  return structuredClone(v) as Snapshot;
+  return canonical(v) as Snapshot;
 }
 /** Closed-world checks are explicit. Use item() for individually authorized rows. */
 export function snapshot(d: Domain, raw: unknown): Snapshot[] {
@@ -353,7 +362,9 @@ export function patch(
   const row = item(d, raw),
     kind = source(d, row.key.kt);
   check(
-    object(changes) &&
+    Array.isArray(writable) &&
+      Array.from(writable).every(name) &&
+      object(changes) &&
       Object.keys(changes).length > 0 &&
       Object.keys(changes).every(
         (k) => Object.hasOwn(kind.fields, k) && writable.includes(k),
