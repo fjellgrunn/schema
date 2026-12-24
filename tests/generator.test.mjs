@@ -84,3 +84,33 @@ test("the JSON Schema rejects a leap second just like the profile", () => {
   row.events.created.at = "2024-12-31T23:59:60.000Z";
   a.equal(valid(row), false);
 });
+
+test("editing an OpenAPI operation never mutates another operation", () => {
+  const paths = generate(load("ledger")).openapi.paths;
+  const account = paths["/account/{identity}"];
+  const entry = paths["/entry/{identity}"];
+  account.put.parameters[0].required = false;
+  account.put.requestBody.required = false;
+  account.get.responses[403].description = "Custom";
+  account.parameters[0].schema.pattern = "Custom";
+  a.equal(account.delete.parameters[0].required, true);
+  a.equal(entry.put.parameters[0].required, true);
+  a.equal(paths["/account"].post.requestBody.required, true);
+  a.equal(account.put.responses[403].description, "Forbidden");
+  a.notEqual(entry.parameters[0].schema.pattern, "Custom");
+});
+test("all generated artifacts form independent JSON trees", () => {
+  const paths = new WeakMap();
+  function visit(x, path) {
+    if (x === null || typeof x !== "object") return;
+    a.equal(
+      paths.get(x),
+      undefined,
+      "Shared node at " + path + " and " + paths.get(x),
+    );
+    paths.set(x, path);
+    for (const [key, child] of Object.entries(x))
+      visit(child, path + "/" + key);
+  }
+  for (const kind of ["cup", "ledger"]) visit(generate(load(kind)), kind);
+});

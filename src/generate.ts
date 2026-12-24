@@ -86,21 +86,21 @@ function definitions(d: Domain, ref: Ref): Rule {
 }
 function rest(d: Domain) {
   const paths: Rule = {};
-  const selector = {
+  const selector = () => ({
     in: "path",
     name: "identity",
     required: true,
     description:
       "Unpadded base64url of the UTF-8 identity token. Validate the decoded key against this route.",
     schema: { type: "string", pattern: "^[A-Za-z0-9_-]+$" },
-  };
-  const precondition = {
+  });
+  const precondition = () => ({
     in: "header",
     name: "If-Match",
     required: true,
     description: "Strong ETag from the last complete read",
     schema: { type: "string" },
-  };
+  });
   const json = (name: string) => ({
     "application/json": { schema: component(name) },
   });
@@ -109,57 +109,57 @@ function rest(d: Domain) {
     content: json(name),
     headers: { ETag: { required: true, schema: { type: "string" } } },
   });
-  const errors = {
+  const errors = () => ({
     400: { description: "Invalid input" },
     403: { description: "Forbidden" },
     404: { description: "Missing or unavailable" },
-  };
+  });
   for (const k of names(d.items)) {
-    const body = { required: true, content: json(itemName(k)) };
+    const body = () => ({ required: true, content: json(itemName(k)) });
     const collection = "/" + k,
       path = collection + "/{identity}";
     paths[collection] = {
       post: {
         operationId: "create_" + k,
-        requestBody: body,
+        requestBody: body(),
         responses: {
           201: success(itemName(k)),
-          ...errors,
+          ...errors(),
           409: { description: "Already exists" },
         },
       },
     };
     paths[path] = {
-      parameters: [selector],
+      parameters: [selector()],
       get: {
         operationId: "get_" + k,
-        responses: { 200: success(itemName(k)), ...errors },
+        responses: { 200: success(itemName(k)), ...errors() },
       },
       put: {
         description:
           "Require equal route and body keys. Replace mutable fields only.",
         operationId: "replace_" + k,
-        parameters: [precondition],
-        requestBody: body,
+        parameters: [precondition()],
+        requestBody: body(),
         responses: {
           200: success(itemName(k)),
-          ...errors,
+          ...errors(),
           412: { description: "Revision changed" },
         },
       },
       delete: {
         operationId: "delete_" + k,
-        parameters: [precondition],
+        parameters: [precondition()],
         responses: {
           204: { description: "Deleted" },
-          ...errors,
+          ...errors(),
           412: { description: "Revision changed" },
         },
       },
     };
     for (const v of names(d.items[k]!.views))
       paths[path + "/views/" + v] = {
-        parameters: [selector],
+        parameters: [selector()],
         get: {
           operationId: "read_" + viewName(k, v),
           responses: {
@@ -167,7 +167,7 @@ function rest(d: Domain) {
               description: "Read-only projection",
               content: json(viewName(k, v)),
             },
-            ...errors,
+            ...errors(),
           },
         },
       };
