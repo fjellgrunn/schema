@@ -1,0 +1,753 @@
+[
+  {
+    "fixture": "cup",
+    "name": "cup closed snapshot",
+    "op": "validate",
+    "path": [],
+    "value": null,
+    "valid": true
+  },
+  {
+    "fixture": "ledger",
+    "name": "ledger closed snapshot",
+    "op": "validate",
+    "path": [],
+    "value": null,
+    "valid": true
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown format",
+    "op": "domain",
+    "path": [
+      "format"
+    ],
+    "value": "fjell.domain/0",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "empty domain",
+    "op": "domain",
+    "path": [
+      "items"
+    ],
+    "value": {},
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unsafe version",
+    "op": "domain",
+    "path": [
+      "version"
+    ],
+    "value": 9007199254740992,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "bool is not version",
+    "op": "domain",
+    "path": [
+      "version"
+    ],
+    "value": true,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "missing ancestor",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "parents"
+    ],
+    "value": [
+      "statement"
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "reversed parent order",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "parents"
+    ],
+    "value": [
+      "account",
+      "statement"
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "parent cycle",
+    "op": "domain",
+    "path": [
+      "items",
+      "account",
+      "parents"
+    ],
+    "value": [
+      "account"
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown ancestor",
+    "op": "domain",
+    "path": [
+      "items",
+      "statement",
+      "parents"
+    ],
+    "value": [
+      "unregistered"
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown reference kind",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "refs",
+      "merchant"
+    ],
+    "value": "store",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "duplicate projection field",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "views",
+      "summary"
+    ],
+    "value": [
+      "currency",
+      "currency"
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "missing projection field",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "views",
+      "summary"
+    ],
+    "value": [
+      "tax"
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown item property",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "loose"
+    ],
+    "value": true,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "field shadows key",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "fields",
+      "key"
+    ],
+    "value": {
+      "type": "string"
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "invalid id",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "id"
+    ],
+    "value": "boolean",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown scalar",
+    "op": "domain",
+    "path": [
+      "items",
+      "account",
+      "fields",
+      "label",
+      "type"
+    ],
+    "value": "object",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "invalid field bound",
+    "op": "domain",
+    "path": [
+      "items",
+      "account",
+      "fields",
+      "label",
+      "min"
+    ],
+    "value": 0,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "reserved name",
+    "op": "domain",
+    "path": [
+      "items",
+      "constructor"
+    ],
+    "value": {
+      "id": "string",
+      "parents": [],
+      "fields": {},
+      "refs": {},
+      "views": {}
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "invalid name",
+    "op": "domain",
+    "path": [
+      "items",
+      "account",
+      "views",
+      "$bad"
+    ],
+    "value": [],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "non-boolean nullable",
+    "op": "domain",
+    "path": [
+      "items",
+      "account",
+      "fields",
+      "label",
+      "nullable"
+    ],
+    "value": 0,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "bad range",
+    "op": "domain",
+    "path": [
+      "items",
+      "entry",
+      "fields",
+      "amountMinor"
+    ],
+    "value": {
+      "type": "integer",
+      "min": 0,
+      "max": -1
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "zero as text",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "pk"
+    ],
+    "value": "0",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "zero as boolean",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "pk"
+    ],
+    "value": false,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unsafe number",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "pk"
+    ],
+    "value": 9007199254740992,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "negative integer id",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "pk"
+    ],
+    "value": -5,
+    "valid": true
+  },
+  {
+    "fixture": "ledger",
+    "name": "wrong parent",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "loc",
+      1,
+      "lk"
+    ],
+    "value": "acct-8",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "extra ancestor",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "loc"
+    ],
+    "value": [
+      {
+        "kt": "statement",
+        "lk": "2026-11"
+      },
+      {
+        "kt": "account",
+        "lk": "acct-7"
+      },
+      {
+        "kt": "country",
+        "lk": "us"
+      }
+    ],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "malformed location",
+    "op": "validate",
+    "path": [
+      2,
+      "key",
+      "loc",
+      1,
+      "pk"
+    ],
+    "value": "test",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "missing reference target",
+    "op": "validate",
+    "path": [
+      2,
+      "refs",
+      "merchant",
+      "key",
+      "pk"
+    ],
+    "value": "m-100",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "wrong ref type",
+    "op": "validate",
+    "path": [
+      2,
+      "refs",
+      "merchant",
+      "key"
+    ],
+    "value": {
+      "kt": "account",
+      "pk": "acct-7"
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "populated ref",
+    "op": "validate",
+    "path": [
+      2,
+      "refs",
+      "merchant",
+      "name"
+    ],
+    "value": "old snapshot",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "decimal money",
+    "op": "validate",
+    "path": [
+      2,
+      "amountMinor"
+    ],
+    "value": 2.1,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "boolean money",
+    "op": "validate",
+    "path": [
+      2,
+      "amountMinor"
+    ],
+    "value": false,
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "empty identifier",
+    "op": "validate",
+    "path": [
+      0,
+      "key",
+      "pk"
+    ],
+    "value": "",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "too long id",
+    "op": "validate",
+    "path": [
+      4,
+      "key",
+      "pk"
+    ],
+    "value": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown field",
+    "op": "validate",
+    "path": [
+      2,
+      "surplus"
+    ],
+    "value": "stray",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "projection as replacement",
+    "op": "validate",
+    "path": [
+      2
+    ],
+    "value": {
+      "key": {
+        "kt": "entry",
+        "pk": 0,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "fields": {
+        "amountMinor": 1
+      }
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "partial replacement",
+    "op": "validate",
+    "path": [
+      2
+    ],
+    "value": {
+      "key": {
+        "kt": "entry",
+        "pk": 0,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "events": {
+        "created": {
+          "at": "2026-11-02T09:15:00.000Z"
+        },
+        "updated": {
+          "at": "2026-11-02T09:15:00.000Z"
+        },
+        "deleted": {
+          "at": null
+        }
+      },
+      "amountMinor": -1250,
+      "currency": "USD",
+      "refs": {
+        "merchant": {
+          "key": {
+            "kt": "merchant",
+            "pk": "m-9"
+          }
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "duplicate row",
+    "op": "validate",
+    "path": [
+      3
+    ],
+    "value": {
+      "key": {
+        "kt": "entry",
+        "pk": 0,
+        "loc": [
+          {
+            "kt": "statement",
+            "lk": "2026-11"
+          },
+          {
+            "kt": "account",
+            "lk": "acct-7"
+          }
+        ]
+      },
+      "events": {
+        "created": {
+          "at": "2026-11-02T09:15:00.000Z"
+        },
+        "updated": {
+          "at": "2026-11-02T09:15:00.000Z"
+        },
+        "deleted": {
+          "at": null
+        }
+      },
+      "amountMinor": -1250,
+      "currency": "USD",
+      "category": "books",
+      "refs": {
+        "merchant": {
+          "key": {
+            "kt": "merchant",
+            "pk": "m-9"
+          }
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "invalid timestamp",
+    "op": "validate",
+    "path": [
+      0,
+      "events",
+      "created",
+      "at"
+    ],
+    "value": "2024-02-30T00:00:00.000Z",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "missing milliseconds",
+    "op": "validate",
+    "path": [
+      2,
+      "events",
+      "updated",
+      "at"
+    ],
+    "value": "2024-02-28T00:00:00Z",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "missing events",
+    "op": "validate",
+    "path": [
+      2,
+      "events"
+    ],
+    "value": {},
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unknown reference",
+    "op": "validate",
+    "path": [
+      2,
+      "refs",
+      "owner"
+    ],
+    "value": {
+      "key": {
+        "kt": "account",
+        "pk": "acct-7"
+      }
+    },
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "unexpected root loc",
+    "op": "validate",
+    "path": [
+      0,
+      "key",
+      "loc"
+    ],
+    "value": [],
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "stale view marker",
+    "op": "validate",
+    "path": [
+      2,
+      "view"
+    ],
+    "value": "summary",
+    "valid": false
+  },
+  {
+    "fixture": "ledger",
+    "name": "explicit null",
+    "op": "validate",
+    "path": [
+      2,
+      "category"
+    ],
+    "value": null,
+    "valid": false
+  },
+  {
+    "fixture": "cup",
+    "name": "shirt 0",
+    "op": "validate",
+    "path": [
+      3,
+      "shirt"
+    ],
+    "value": 0,
+    "valid": false
+  },
+  {
+    "fixture": "cup",
+    "name": "shirt 1",
+    "op": "validate",
+    "path": [
+      3,
+      "shirt"
+    ],
+    "value": 1,
+    "valid": true
+  },
+  {
+    "fixture": "cup",
+    "name": "shirt 99",
+    "op": "validate",
+    "path": [
+      3,
+      "shirt"
+    ],
+    "value": 99,
+    "valid": true
+  },
+  {
+    "fixture": "cup",
+    "name": "shirt 100",
+    "op": "validate",
+    "path": [
+      3,
+      "shirt"
+    ],
+    "value": 100,
+    "valid": false
+  },
+  {
+    "fixture": "cup",
+    "name": "zero as registration",
+    "op": "validate",
+    "path": [
+      3,
+      "key",
+      "pk"
+    ],
+    "value": 0,
+    "valid": true
+  }
+]
