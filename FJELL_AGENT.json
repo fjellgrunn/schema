@@ -1,0 +1,66 @@
+{
+  "format": "fjell.agent/1",
+  "id": "schema",
+  "title": "Portable schema",
+  "role": "schema",
+  "language": "typescript",
+  "distribution": {
+    "name": "@fjell/schema",
+    "channel": "source",
+    "version": "0.1.0",
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "Different consumers must agree on the complete Item, the smaller view allowed on screen and the fields that may flow back.",
+    "skip": "A private type inside one module can often stay a native type. Add a domain when another boundary must enforce it.",
+    "boundary": "A view deliberately omits information. Replacing the full record with a view destroys data even when all visible fields look right."
+  },
+  "integration": {
+    "surface": [
+      "domain",
+      "key",
+      "item",
+      "snapshot",
+      "project",
+      "patch"
+    ],
+    "approach": "Validate the domain before processing any Item. Use a named projection for the response. Feed a permitted patch back to the full Item and check the resulting key before storage.",
+    "discovery": "Start at the root of the checked-out project. Match its revision to the consuming lockfile or the example's edition."
+  },
+  "exercise": {
+    "task": "Describe a numeric entry ID, its account owner, an amount and a private note. Read a complete Item, project the allowed fields and edit only the amount.",
+    "accept": "The public view contains the permitted fields. Applying the permitted edit to the original retains its private note and identity.",
+    "reject": "Submit a patch that supplies an owner or a private field outside the view. The request must fail before any write.",
+    "report": "Return the domain version, permitted field names and comparisons of the full record before and after the edit."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/schema",
+    "revision": "b73c7a57dffb9bb2b226257810a33ebb00d64fea",
+    "referenceVersion": "0.1.0",
+    "path": "tests/profile.test.mjs",
+    "sha256": "3dca3dc4159c2844adebbe39b63e18c597bd7888c1c9814ed8aa40db6df51082",
+    "url": "https://github.com/fjellgrunn/schema/blob/b73c7a57dffb9bb2b226257810a33ebb00d64fea/tests/profile.test.mjs",
+    "requirements": "Use a clean source checkout with Node.js 22.14+ or 24. Review the scripts and lockfile first.",
+    "sourceCommands": [
+      "npm ci",
+      "npm test"
+    ]
+  },
+  "related": [
+    "types",
+    "validation",
+    "sync"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
