@@ -1,4 +1,10 @@
+[![Fjell Schema · TypeScript. Describe a portable Item.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/schema.jpg)](https://getfjell.com/schema.html?language=typescript)
+
+[Field guide](https://getfjell.com/schema.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-schema) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-schema) · [Playbook](https://github.com/fjellgrunn/schema/blob/b73c7a57dffb9bb2b226257810a33ebb00d64fea/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Schema · TypeScript
+
+> Describe what a complete record must contain. Try a missing required field and a reference to an independent record.
 
 Define an Item once. Validate its exact wire shape, local identifier type,
 owner chain, independent references and permitted views. The same domain and
