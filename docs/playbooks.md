@@ -1,8 +1,6 @@
 # Fjell Schema playbook · TypeScript
 
-1. Choose one ID type per kind. Model independent identity and containment
-   separately. A player's registration belongs to a team season, while a player
-   can change teams. A match appearance keeps the original registration key.
+1. Choose one ID type per kind. An entry belongs to a statement. The merchant it references has a separate identity. Put the statement in the entry’s key and the merchant in a reference field.
 2. Load `fixtures/ledger.json`, then its complete Items. Project entry zero into
    `summary`. Confirm that the category is absent and a full replacement fails.
 3. Reverse the two locations or remove a merchant in a disposable copy. Reject

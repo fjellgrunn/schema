@@ -1,14 +1,24 @@
-[![Fjell Schema · TypeScript. Describe a portable Item.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/schema.jpg)](https://getfjell.com/schema.html?language=typescript)
+# @fjell/schema · TypeScript
 
-[Field guide](https://getfjell.com/schema.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-schema) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-schema) · [Playbook](https://github.com/fjellgrunn/schema/blob/b73c7a57dffb9bb2b226257810a33ebb00d64fea/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+Defines Item kinds, field types, references and permitted views. Validate complete snapshots, project a subset of fields and apply a declared patch.
 
-# Fjell Schema · TypeScript
+[Source release 0.1.0](https://github.com/fjellgrunn/schema/tree/b73c7a57dffb9bb2b226257810a33ebb00d64fea) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-> Describe what a complete record must contain. Try a missing required field and a reference to an independent record.
+## Validate a record and its references
 
-Define an Item once. Validate its exact wire shape, local identifier type,
-owner chain, independent references and permitted views. The same domain and
-acceptance cases run natively in TypeScript, Python and Rust.
+Declare an entry’s ID type, required parent path, fields and reference to a merchant. Validate the full snapshot before import. Return just the permitted fields to a client and use a patch when the client lacks a complete Item.
+
+**Public API** · `domain`, `key`, `item`, `snapshot`, `project`, `patch`
+
+## Install in an application
+
+Use Node.js 22.14+ or 24 with npm. Install this source archive in your application and commit the lockfile.
+
+```sh
+npm install --save-exact @fjell/schema@https://codeload.github.com/fjellgrunn/schema/tar.gz/b73c7a57dffb9bb2b226257810a33ebb00d64fea
+```
+
+[API reference](https://getfjell.com/schema.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-schema) · [Dependencies](https://getfjell.com/architecture.html?language=typescript#part-schema)
 
 **Source release 0.1.0** · [Specification](https://github.com/fjellgrunn/specification) · [Conformance](https://github.com/fjellgrunn/conformance) · [Playbook](docs/playbooks.md) · [Agent guide](AGENTS.md) · [Rust](https://github.com/fjellgrunn/rust-schema) · [Python](https://github.com/fjellgrunn/python-schema)
 
@@ -32,7 +42,7 @@ const changed = patch(d, entry, {category: "rail"}, ["category"]);
 The example uses [these entries](fixtures/ledger-items.json). A local checkout
 can import `./dist/index.js` after `npm run build`.
 
-## Which check belongs where?
+## Validation order
 
 | Boundary | Function | Guarantee |
 | --- | --- | --- |
